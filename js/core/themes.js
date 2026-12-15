@@ -15,7 +15,11 @@ export const FONTS = {
 export const SHAPES = { rect: 'Square', round: 'Rounded', pill: 'Pill', leaf: 'Leaf', underline: 'Underline', plain: 'Plain text' };
 export const CONNECTORS = { curve: 'Curve', taper: 'Tapered', elbow: 'Elbow', straight: 'Straight' };
 export const PATTERNS = { none: 'None', dots: 'Dots', grid: 'Grid', lines: 'Lines' };
-export const LEVEL_NAMES = ['Main topic', 'Level 1', 'Level 2', 'Deeper'];
+/** Levels 0..7 can be styled; nodes deeper than the last level use its style. */
+export const LEVEL_NAMES = ['Main node', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Level 6', 'Level 7 and deeper'];
+export const MAX_LEVEL = LEVEL_NAMES.length - 1;
+/** Fill out a list of level styles to every level, deeper ones copying the last one given. */
+const padLevels = (list) => LEVEL_NAMES.map((_, i) => list[Math.min(i, list.length - 1)]);
 
 // fill: hex | none | branch | soft     text: hex | auto | branch     border: hex | none | branch
 const L = (shape, fill, text, border, fontSize, weight, extra = {}) =>
@@ -23,6 +27,7 @@ const L = (shape, fill, text, border, fontSize, weight, extra = {}) =>
 const T = (id, name, background, rest) => ({
   id, name, background, background2: null, pattern: 'none', patternColor: '#888888', glow: false, ...rest,
   connector: { type: 'curve', width: 2, color: 'branch', dash: false, ...rest.connector },
+  levels: padLevels(rest.levels).map((l) => ({ ...l })),
 });
 const left = { align: 'left' };
 
@@ -115,6 +120,7 @@ export function cleanTheme(raw) {
   const d = defaultTheme();
   if (!raw || typeof raw !== 'object') return d;
   const c = raw.connector || {};
+  const levels = Array.isArray(raw.levels) ? raw.levels.slice(0, LEVEL_NAMES.length) : [];
   const palette = Array.isArray(raw.palette) ? raw.palette.filter(isHex).slice(0, 12) : [];
   return {
     id: String(raw.id || 'custom').slice(0, 80), name: String(raw.name || 'Custom').slice(0, 80),
@@ -122,7 +128,8 @@ export function cleanTheme(raw) {
     pattern: oneOf(raw.pattern, Object.keys(PATTERNS), 'none'), patternColor: isHex(raw.patternColor) ? raw.patternColor : '#888888',
     glow: raw.glow === true, font: oneOf(raw.font, Object.keys(FONTS), 'sans'), palette: palette.length ? palette : d.palette,
     connector: { type: oneOf(c.type, Object.keys(CONNECTORS), 'curve'), width: num(c.width, 0.5, 20, 2), color: color(c.color, ['branch'], 'branch'), dash: c.dash === true },
-    levels: d.levels.map((base, i) => ({ ...base, ...cleanStyle(raw.levels?.[i]) })),
+    // Older maps saved fewer levels: deeper ones continue from the last saved level.
+    levels: d.levels.map((base, i) => ({ ...base, ...cleanStyle(levels[Math.min(i, levels.length - 1)]) })),
   };
 }
 
@@ -142,7 +149,7 @@ export function resolveStyles(doc) {
     const rule = doc.rules?.length ? ruleStyle(doc.rules, node, depth) : null;
     const set = node.style?.branch || rule?.branch;
     const own = set || branch;
-    const style = concrete(theme, { ...theme.levels[Math.min(depth, 3)], ...rule, ...node.style }, own);
+    const style = concrete(theme, { ...theme.levels[Math.min(depth, MAX_LEVEL)], ...rule, ...node.style }, own);
     out.set(node.id, { node, parent, root, depth, style });
     node.children.forEach((c, i) => visit(c, node, root, depth + 1, depth === 0 && !set ? theme.palette[i % theme.palette.length] : own));
   };

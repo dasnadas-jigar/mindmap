@@ -11,14 +11,14 @@ export const COMMANDS = [
   C('sibling', 'Build', 'Add sibling below', 'sibling', 'Enter', ({ ed }) => ed.add('sibling')),
   C('above', 'Build', 'Add sibling above', 'up', 'Shift+Enter', ({ ed }) => ed.add('above')),
   C('parent', 'Build', 'Insert parent', 'back', 'Shift+Tab', ({ ed }) => ed.add('parent')),
-  C('root', 'Build', 'Add separate main topic', 'root', 'Mod+D', ({ ed }) => ed.add('root')),
+  C('root', 'Build', 'Add separate main node', 'root', 'Mod+D', ({ ed }) => ed.add('root')),
   C('edit', 'Build', 'Edit text', 'edit', ['Space', 'F2'], ({ ed }) => ed.startEdit()),
   C('delete', 'Build', 'Delete', 'trash', ['Delete', 'Backspace'], ({ ed }) => ed.removeSelected()),
   C('moveup', 'Build', 'Move up', 'up', 'Mod+ArrowUp', ({ ed }) => ed.reorder(-1)),
   C('movedown', 'Build', 'Move down', 'down', 'Mod+ArrowDown', ({ ed }) => ed.reorder(1)),
-  C('moveto', 'Build', 'Move to another topic…', 'child', 'Alt+M', ({ view }) => view.moveTo()),
+  C('moveto', 'Build', 'Move to another node…', 'child', 'Alt+M', ({ view }) => view.moveTo()),
   C('flip', 'Build', 'Switch side', 'redo', 'Alt+K', ({ ed }) => ed.flipSide()),
-  C('detach', 'Build', 'Detach as separate topic', 'split', 'D', ({ ed }) => ed.detach()),
+  C('detach', 'Build', 'Detach as separate node', 'split', 'D', ({ ed }) => ed.detach()),
   C('split', 'Build', 'Split branch into a linked map', 'split', null, ({ view }) => view.splitMap()),
 
   C('undo', 'Edit', 'Undo', 'undo', ['Mod+Z', 'U'], ({ ed }) => ed.undo()),
@@ -43,9 +43,9 @@ export const COMMANDS = [
   C('branch', 'Select', 'Select branch', 'group', '{', ({ ed }) => { const s = new Set(); if (ed.node()) walk([ed.node()], (n) => { s.add(n.id); }); ed.selectWhere((e) => s.has(e.node.id)); }),
   C('descendants', 'Select', 'Select everything below', 'group', '[', ({ ed }) => { const s = new Set(); walk(ed.node()?.children || [], (n) => { s.add(n.id); }); ed.selectWhere((e) => s.has(e.node.id)); }),
   C('siblings', 'Select', 'Select siblings', 'group', '=', ({ ed }) => { const p = ed.index.get(ed.primary)?.parent; ed.selectWhere((e) => e.parent === p); }),
-  C('only', 'Select', 'Select only this topic', 'focus', '.', ({ ed }) => ed.primary && ed.select([ed.primary])),
+  C('only', 'Select', 'Select only this node', 'focus', '.', ({ ed }) => ed.primary && ed.select([ed.primary])),
   C('level', 'Select', 'Select whole level 1–9', 'group', ['1', '2', '3', '4', '5', '6', '7', '8', '9'], ({ ed }, key) => ed.selectWhere((e) => e.depth === Number(key || 1))),
-  C('home', 'Select', 'Go to main topic', 'root', ['0', 'Home'], ({ ed }) => ed.select([ed.focus || ed.doc.roots[0].id], undefined, { center: true })),
+  C('home', 'Select', 'Go to main node', 'root', ['0', 'Home'], ({ ed }) => ed.select([ed.focus || ed.doc.roots[0].id], undefined, { center: true })),
 
   C('image', 'Insert', 'Image', 'image', 'I', ({ view }) => view.addImage()),
   C('attachment', 'Insert', 'Attach file', 'clip', 'A', ({ view }) => view.attachment()),
@@ -55,13 +55,13 @@ export const COMMANDS = [
   C('stickers', 'Insert', 'Stickers', 'sticker', 'Shift+S', ({ view }) => view.panel('details', 'stickers')),
   C('tags', 'Insert', 'Tags', 'tag', 'Shift+L', ({ view }) => view.panel('details', 'tags')),
   C('progress', 'Insert', 'Cycle to do / doing / done', 'progress', 'P', ({ ed }) => ed.patch('Progress', (n) => { n.progress = n.progress == null ? 0 : n.progress < 50 ? 50 : n.progress < 100 ? 100 : null; })),
-  C('connector', 'Insert', 'Connect to another topic', 'connector', 'Alt+C', ({ ed }) => ed.startConnect()),
+  C('connector', 'Insert', 'Connect to another node', 'connector', 'Alt+C', ({ ed }) => ed.startConnect()),
   C('group', 'Insert', 'Group branch', 'group', 'Alt+G', ({ ed }) => ed.patch('Group', (n) => { n.group = n.group ? null : { title: '' }; })),
   C('summary', 'Insert', 'Summary bracket', 'summary', 'Alt+S', ({ ed, view }) => { const on = ed.node()?.summary == null; ed.patch('Summary', (n) => { n.summary = on ? 'Summary' : null; }); if (on) view.panel('details', 'summary'); }),
   C('bookmark', 'Insert', 'Bookmark', 'bookmark', 'B', ({ ed }) => ed.patch('Bookmark', (n) => { n.bookmark = !n.bookmark; })),
 
   C('styles', 'Style', 'Themes and style', 'style', 'Alt+Y', ({ view }) => view.panel('style')),
-  C('color', 'Style', 'Topic color', 'color', 'Shift+Space', ({ view }) => view.panel('style', 'node')),
+  C('color', 'Style', 'Node color', 'color', 'Shift+Space', ({ view }) => view.panel('style', 'node')),
   C('bigger', 'Style', 'Larger text', 'plus', 'T', size(2)),
   C('smaller', 'Style', 'Smaller text', 'zoomout', 'Shift+T', size(-2)),
   C('resetsize', 'Style', 'Reset text size', 'edit', 'Alt+T', ({ ed }) => ed.style({ fontSize: null }, 'Text size')),
@@ -70,7 +70,7 @@ export const COMMANDS = [
   C('alignleft', 'Style', 'Align left', 'menu', 'Mod+Shift+L', ({ ed }) => ed.style({ align: 'left' })),
   C('aligncenter', 'Style', 'Align center', 'menu', 'Mod+Shift+E', ({ ed }) => ed.style({ align: 'center' })),
   C('alignright', 'Style', 'Align right', 'menu', null, ({ ed }) => ed.style({ align: 'right' })),
-  C('clearstyle', 'Style', 'Clear topic style', 'close', null, ({ ed }) => ed.patch('Clear style', (n) => { n.style = {}; })),
+  C('clearstyle', 'Style', 'Clear node style', 'close', null, ({ ed }) => ed.patch('Clear style', (n) => { n.style = {}; })),
   C('savetemplate', 'Style', 'Save as template…', 'template', null, ({ view }) => view.saveTemplate()),
 
   C('fold', 'View', 'Collapse or expand', 'fold', ['F', '/'], ({ ed }) => ed.fold([...ed.sel])),
@@ -91,7 +91,7 @@ export const COMMANDS = [
   C('history', 'View', 'Version history', 'history', null, ({ view }) => view.panel('history')),
   C('palette', 'View', 'Command palette', 'search', 'Mod+K', ({ view }) => view.palette()),
   C('help', 'View', 'Keyboard shortcuts', 'keyboard', ['?', 'F1'], ({ view }) => view.help()),
-  C('escape', 'View', 'Back out, then go to main topic', null, 'Escape', ({ view }) => view.escape(), { hidden: true }),
+  C('escape', 'View', 'Back out, then go to main node', null, 'Escape', ({ view }) => view.escape(), { hidden: true }),
 ];
 export const byId = Object.fromEntries(COMMANDS.map((c) => [c.id, c]));
 

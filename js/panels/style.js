@@ -1,7 +1,7 @@
-// Style panel: Themes, whole-map styling, and the selected topic.
+// Style panel: Themes, whole-map styling, and the selected node.
 import { h, pickFiles } from '../ui/dom.js';
 import { button, iconButton, field, select, toggle, slider, color, thumb, dialog, menu, oops } from '../ui/ui.js';
-import { THEMES, FONTS, SHAPES, CONNECTORS, PATTERNS, LEVEL_NAMES } from '../core/themes.js';
+import { THEMES, FONTS, SHAPES, CONNECTORS, PATTERNS, LEVEL_NAMES, MAX_LEVEL } from '../core/themes.js';
 import { RULE_FIELDS, STATUS } from '../core/rules.js';
 import { LAYOUTS, applyStyling, walk, uid } from '../core/model.js';
 import { previewDoc } from '../core/starters.js';
@@ -16,13 +16,13 @@ export function themeThumb(theme, layout) {
 const WEIGHTS = { 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
 const nearest = (w) => Object.keys(WEIGHTS).reduce((a, b) => (Math.abs(b - w) < Math.abs(a - w) ? b : a));
 
-/** Apply a theme or template, asking about hand-made topic styles only when there are some. */
+/** Apply a theme or template, asking about hand-made node styles only when there are some. */
 export async function applyLook(ed, t, app) {
   let own = 0, keep = true;
   walk(ed.doc.roots, (n) => { if (Object.keys(n.style).length) own++; });
   if (own) {
     keep = await dialog({
-      title: 'Keep your topic styles?', body: h('p', null, `${own} topic${own > 1 ? 's have' : ' has'} its own styling. Keep it on top of the new look, or reset everything to match?`),
+      title: 'Keep your node styles?', body: h('p', null, `${own} node${own > 1 ? 's have' : ' has'} its own styling. Keep it on top of the new look, or reset everything to match?`),
       actions: [{ label: 'Reset to new look', value: false }, { label: 'Keep my styles', value: true, kind: 'primary' }],
     });
     if (keep === null) return;
@@ -95,7 +95,7 @@ function mapTab({ ed, view }) {
       h('div', { class: 'row' }, toggle('Dashed', theme.connector.dash, (v) => set((t) => { t.connector.dash = v; })), toggle('Glow', theme.glow, (v) => set((t) => { t.glow = v; })))),
     h('section', null, h('h3', null, 'Style by level'), LEVEL_NAMES.map((name, i) => h('details', { open: view.openLevel === i, ontoggle: (e) => { if (e.target.open) view.openLevel = i; else if (view.openLevel === i) view.openLevel = null; } }, h('summary', null, name),
       styleControls(theme.levels[i], (p, done) => set((t) => { Object.assign(t.levels[i], p); }, done === false ? `l${i}${Object.keys(p)[0]}` : null))))),
-    h('section', null, h('h3', null, 'Automatic rules'), h('p', { class: 'muted' }, 'Style topics that match a condition. Lower rules win.'),
+    h('section', null, h('h3', null, 'Automatic rules'), h('p', { class: 'muted' }, 'Style nodes that match a condition. Lower rules win.'),
       rules.map((r, i) => h('div', { class: 'rule' },
         h('div', { class: 'row' }, select(RULE_FIELDS, r.field, (v) => set((t, d) => { Object.assign(d.rules[i], { field: v, value: v === 'status' ? 'done' : v === 'level' ? '1' : '' }); }), { 'aria-label': 'Condition' }),
           r.field === 'status' ? select(STATUS, r.value, (v) => set((t, d) => { d.rules[i].value = v; }), { 'aria-label': 'Status' })
@@ -112,23 +112,23 @@ const ruleSet = (r, k, v) => { if (v === 'keep') delete r.style[k]; else r.style
 
 function nodeTab({ ed }) {
   const n = ed.node();
-  if (!n) return [h('p', { class: 'muted' }, 'Select a topic to style it.')];
+  if (!n) return [h('p', { class: 'muted' }, 'Select a node to style it.')];
   const s = ed.r.styles.get(n.id).style, raw = { ...s, ...symbolic(ed, n) };
   const set = (p, done) => ed.style(p, 'Style', done === false ? `n${Object.keys(p)[0]}` : null);
   return [
-    h('section', null, h('h3', null, ed.sel.size > 1 ? `${ed.sel.size} topics` : 'This topic'),
-      field('Branch color', color(n.style.branch || 'theme', (v, done) => set({ branch: v === 'theme' ? null : v }, done), { theme: 'From theme' }, 'Branch color'), 'Colors this topic and everything below it.'),
+    h('section', null, h('h3', null, ed.sel.size > 1 ? `${ed.sel.size} nodes` : 'This node'),
+      field('Branch color', color(n.style.branch || 'theme', (v, done) => set({ branch: v === 'theme' ? null : v }, done), { theme: 'From theme' }, 'Branch color'), 'Colors this node and everything below it.'),
       styleControls(raw, set),
       field('Font', select({ theme: 'From theme', ...FONTS }, n.style.font || 'theme', (v) => set({ font: v === 'theme' ? null : v }))),
       field('Max width', slider(s.maxWidth, 80, 900, 10, (v) => set({ maxWidth: v }, false), ' px', 'Max width')),
       field('Opacity', slider(Math.round((s.opacity ?? 1) * 100), 10, 100, 5, (v) => set({ opacity: v >= 100 ? null : v / 100 }, false), '%', 'Opacity')),
       h('div', { class: 'row' }, toggle('Strikethrough', !!s.strike, (v) => set({ strike: v || null })))),
-    button('Clear topic style', () => ed.patch('Clear style', (x) => { x.style = {}; }), { icon: 'close', disabled: !Object.keys(n.style).length }),
+    button('Clear node style', () => ed.patch('Clear style', (x) => { x.style = {}; }), { icon: 'close', disabled: !Object.keys(n.style).length }),
   ];
 }
-/** The unresolved values ("branch", "auto") behind a topic's look, so the right choice shows as pressed. */
+/** The unresolved values ("branch", "auto") behind a node's look, so the right choice shows as pressed. */
 function symbolic(ed, n) {
-  const lvl = ed.doc.theme.levels[Math.min(ed.index.get(n.id).depth, 3)], out = {};
+  const lvl = ed.doc.theme.levels[Math.min(ed.index.get(n.id).depth, MAX_LEVEL)], out = {};
   for (const k of ['fill', 'text', 'border']) out[k] = n.style[k] ?? lvl[k];
   return out;
 }
@@ -136,7 +136,7 @@ function symbolic(ed, n) {
 export function stylePanel(ctx, tab) {
   const { view } = ctx;
   if (tab) view.styleTab = tab;
-  const cur = (view.styleTab ||= 'themes'), tabs = { themes: 'Themes', map: 'Map', node: 'Topic' };
+  const cur = (view.styleTab ||= 'themes'), tabs = { themes: 'Themes', map: 'Map', node: 'Node' };
   return {
     title: 'Style',
     body: [h('div', { class: 'tabs', role: 'tablist' }, Object.entries(tabs).map(([k, name]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === cur), onclick: () => view.panel('style', k, true) }, name))),

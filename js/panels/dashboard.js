@@ -7,7 +7,7 @@ import { STARTERS } from '../core/starters.js';
 import { countNodes, nodesToText } from '../core/model.js';
 import { APP_NAME } from '../config.js';
 
-const SORTS = { recent: 'Last edited', name: 'Name', size: 'Most topics' };
+const SORTS = { recent: 'Last edited', name: 'Name', size: 'Most nodes' };
 const MODES = { system: 'Match system', light: 'Light', dark: 'Dark' };
 const ACCEPT = '.json,.mup,.mm,.opml,.xml,.md,.markdown,.txt';
 
@@ -15,7 +15,7 @@ export class Dashboard {
   tab = 'map'; q = ''; sort = 'recent';
   constructor(host, app) {
     Object.assign(this, { host, app, cache: new Map() });
-    this.search = h('input', { type: 'search', placeholder: 'Search titles and topics', 'aria-label': 'Search', oninput: () => { this.q = this.search.value.trim().toLowerCase(); this.draw(); } });
+    this.search = h('input', { type: 'search', placeholder: 'Search titles and nodes', 'aria-label': 'Search', oninput: () => { this.q = this.search.value.trim().toLowerCase(); this.draw(); } });
     this.notice = h('div');
     this.heading = h('h1');
     this.listHeading = h('h2');
@@ -60,7 +60,7 @@ export class Dashboard {
   }
   async #start(d) { try { await this.app.saveNew(d); this.app.go(`map/${d.id}`); } catch (e) { oops(e); } }
   #empty(total) {
-    if (total) return h('div', { class: 'empty-state' }, h('h2', null, 'Nothing matches'), h('p', null, 'Try a different word. Search looks at titles and topics.'));
+    if (total) return h('div', { class: 'empty-state' }, h('h2', null, 'Nothing matches'), h('p', null, 'Try a different word. Search looks at titles and nodes.'));
     return this.tab === 'map' ? h('div', { class: 'empty-state' }, h('h2', null, 'Start your first map'), h('p', null, 'Begin with one idea, or pick a ready-made structure.'), button('New map', () => this.create(), { icon: 'plus', kind: 'primary' }))
       : h('div', { class: 'empty-state' }, h('h2', null, 'No templates yet'), h('p', null, 'Open a map, style it the way you like, then choose "Save current look" in the Style panel.'), button('Load template file', () => this.import(), { icon: 'import' }));
   }
@@ -76,7 +76,7 @@ export class Dashboard {
     const state = app.sync ? (r.dirty ? ['device', 'Waiting to upload'] : ['cloud', 'In Google Drive']) : ['device', 'On this device'];
     return h('article', { class: 'card' },
       h('button', { type: 'button', class: 'card-open', 'aria-label': `${isMap ? 'Open' : 'New map from'} ${r.title}`, onclick: open }, this.#thumb(r)),
-      h('div', { class: 'card-foot' }, h('div', { class: 'grow' }, h('h2', { title: r.title }, r.title), h('p', null, h('span', { title: state[1] }, icon(state[0], 14)), isMap ? `${n} topic${n === 1 ? '' : 's'}, edited ${ago(r.updatedAt)}` : n ? `Styling and ${n} topics` : 'Styling only')),
+      h('div', { class: 'card-foot' }, h('div', { class: 'grow' }, h('h2', { title: r.title }, r.title), h('p', null, h('span', { title: state[1] }, icon(state[0], 14)), isMap ? `${n} node${n === 1 ? '' : 's'}, edited ${ago(r.updatedAt)}` : n ? `Styling and ${n} nodes` : 'Styling only')),
         iconButton('more', `Actions for ${r.title}`, (e) => menu(e.currentTarget, [
           { label: isMap ? 'Open' : 'New map from this', icon: isMap ? 'edit' : 'plus', run: open }, { label: 'Rename', icon: 'edit', run: () => app.rename(r.id).catch(oops) },
           { label: 'Duplicate', icon: 'copy', run: () => app.duplicate(r.id).catch(oops) }, { label: 'Download JSON', icon: 'export', run: () => app.exportJson(r.doc) }, '-',

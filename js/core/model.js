@@ -60,7 +60,7 @@ export function measureOf(node, key) {
 }
 
 // ---------- tree edits (mutate doc) ----------
-/** Give each child of the main topic a side, balancing by size. Sides then stay put. */
+/** Give each child of the main node a side, balancing by size. Sides then stay put. */
 export function assignSides(root) {
   let r = 0, l = 0;
   for (const c of root.children) {
@@ -126,7 +126,7 @@ export function move(doc, ids, parentId, index = Infinity, side = null) {
   target.splice(anchor ? target.indexOf(anchor) : target.length, 0, ...nodes);
   return true;
 }
-/** Move one step among siblings (same side of the main topic in a balanced map). */
+/** Move one step among siblings (same side of the main node in a balanced map). */
 export function reorder(doc, id, dir) {
   const e = indexDoc(doc).get(id);
   if (!e?.parent) return false;
@@ -286,7 +286,7 @@ export function normalizeDoc(raw) {
     });
   };
   const roots = Array.isArray(raw.roots) ? raw.roots.map((r) => node(r, 0)) : null;
-  if (roots && !roots.length) roots.push(createNode(str(raw.title, 300, 'Main topic')));
+  if (roots && !roots.length) roots.push(createNode(str(raw.title, 300, 'Main node')));
   roots?.forEach(assignSides);
   const bg = raw.backgroundImage;
   const doc = {

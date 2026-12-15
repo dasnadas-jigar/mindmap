@@ -11,9 +11,9 @@ export function dataUrlToBlob(url) {
   const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
   return new Blob([Uint8Array.from(raw, (c) => c.charCodeAt(0))], { type: m[1] || 'application/octet-stream' });
 }
-/** One tree becomes the map; several trees become separate main topics. */
+/** One tree becomes the map; several trees become separate main nodes. */
 function wrap(title, roots, extra) {
-  if (!roots.length) throw new Error('No topics were found in this file.');
+  if (!roots.length) throw new Error('No nodes were found in this file.');
   return createMap({ title: roots.length === 1 && roots[0].text ? roots[0].text.split('\n')[0].slice(0, 120) : title, roots, ...extra });
 }
 

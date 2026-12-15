@@ -51,7 +51,7 @@ export class EditorView {
     this.title = h('input', { class: 'title', type: 'text', maxlength: 300, 'aria-label': 'Map title', spellcheck: 'false' });
     this.title.addEventListener('change', () => { const t = this.title.value.trim() || 'Untitled map'; this.title.value = t; ed.change('Rename map', (d) => { d.title = t; }); });
     this.title.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'Escape') { if (e.key === 'Escape') this.title.value = ed.doc.title; this.canvas.focus(); } });
-    this.bar = h('div', { class: 'node-bar', role: 'toolbar', 'aria-label': 'Topic actions' },
+    this.bar = h('div', { class: 'node-bar', role: 'toolbar', 'aria-label': 'Node actions' },
       ['child', 'sibling', 'edit', 'color', 'image', 'note', 'link', 'stickers', 'delete'].map((id) => this.#cmd(id)), iconButton('more', 'More actions', (e) => this.contextMenu(e.currentTarget, ed.primary)));
     this.side = h('aside', { class: 'panel', hidden: true, 'aria-label': 'Side panel' });
     this.hint = h('div', { class: 'mode-hint', hidden: true, role: 'status' });
@@ -62,7 +62,7 @@ export class EditorView {
         h('div', { class: 'bar-left' }, iconButton('back', 'All maps', () => app.go('')), this.title, app.statusButton()),
         h('div', { class: 'tools', role: 'toolbar', 'aria-label': 'View and style' }, this.#cmd('undo'), this.#cmd('redo'), h('span', { class: 'sep' }), this.#cmd('outline', 'Outline'),
           h('button', { type: 'button', class: 'icon-btn', title: 'Layout', 'aria-label': 'Layout', onclick: (e) => menu(e.currentTarget, Object.entries(LAYOUTS).map(([id, label]) => ({ label, checked: ed.doc.layout === id, run: () => { ed.change('Layout', (d) => { d.layout = id; }); ed.r.fit(); } }))) }, icon('layout'), h('span', null, 'Layout')),
-          this.#cmd('styles', 'Style'), h('button', { type: 'button', class: 'icon-btn', title: 'Topic details', 'aria-label': 'Topic details', dataset: { panel: 'details' }, onclick: () => this.panel('details') }, icon('note'), h('span', null, 'Details')),
+          this.#cmd('styles', 'Style'), h('button', { type: 'button', class: 'icon-btn', title: 'Node details', 'aria-label': 'Node details', dataset: { panel: 'details' }, onclick: () => this.panel('details') }, icon('note'), h('span', null, 'Details')),
           h('span', { class: 'sep' }), this.#cmd('find'), h('button', { type: 'button', class: 'icon-btn', title: 'More', 'aria-label': 'More', onclick: (e) => this.moreMenu(e.currentTarget) }, icon('more'))),
         h('div', { class: 'bar-right' }, button('Present', () => this.run('present'), { icon: 'present', title: this.tip('present'), 'aria-label': 'Present' }),
           button('Export', (e) => this.exportMenu(e.currentTarget), { icon: 'export', kind: 'primary', 'aria-label': 'Export' }), app.accountButton())),
@@ -139,7 +139,7 @@ export class EditorView {
     on('[data-panel=details]', open === 'details');
     if (document.activeElement !== this.title) this.title.value = ed.doc.title;
   }
-  /** Keep the floating toolbar beside the selected topic and inside the window. */
+  /** Keep the floating toolbar beside the selected node and inside the window. */
   #place() {
     const { ed, bar, canvas } = this, r = ed.doc && this.pointing && ed.primary && ed.sel.size && !ed.editing && !ed.locked && ed.r.screenRect(ed.primary);
     this.zoomLabel.textContent = `${Math.round(ed.r.view.k * 100)}%`;
@@ -151,8 +151,8 @@ export class EditorView {
   }
   #hint() {
     const { ed, hint } = this;
-    const kids = ed.mode ? ['Click the topic to connect to, or press Enter to pick from a list.', button('Cancel', () => { ed.endMode(); this.canvas.focus(); })]
-      : ed.focus ? [`Showing one branch: ${ed.node(ed.focus)?.text.slice(0, 40) || 'topic'}`, button('Show whole map', () => { ed.setFocus(null); this.canvas.focus(); })] : [];
+    const kids = ed.mode ? ['Click the node to connect to, or press Enter to pick from a list.', button('Cancel', () => { ed.endMode(); this.canvas.focus(); })]
+      : ed.focus ? [`Showing one branch: ${ed.node(ed.focus)?.text.slice(0, 40) || 'node'}`, button('Show whole map', () => { ed.setFocus(null); this.canvas.focus(); })] : [];
     hint.hidden = !kids.length;
     hint.replaceChildren(...kids);
   }
@@ -185,7 +185,7 @@ export class EditorView {
     const name = h('input', { type: 'text', value: `${this.ed.doc.title} style`, maxlength: 120, autofocus: true, 'aria-label': 'Template name' });
     let nodes = false;
     const r = await dialog({
-      title: 'Save as template', body: h('div', { class: 'stack' }, field('Name', name), toggle('Include the topics as a starting structure', false, (v) => { nodes = v; }), h('p', { class: 'muted' }, 'Colors, fonts, shapes, layout and rules are always saved.')),
+      title: 'Save as template', body: h('div', { class: 'stack' }, field('Name', name), toggle('Include the nodes as a starting structure', false, (v) => { nodes = v; }), h('p', { class: 'muted' }, 'Colors, fonts, shapes, layout and rules are always saved.')),
       actions: [{ label: 'Cancel', value: null }, { label: 'Save template', kind: 'primary', get: () => ({ title: name.value.trim() || 'My template' }) }],
     });
     if (!r) return;
@@ -223,7 +223,7 @@ export class EditorView {
     try { const b = await this.app.assets.blob(this.ed.doc, id); if (b) download(b, this.ed.doc.assets[id].name); else this.say('This file is in Google Drive. Connect to download it.'); } catch (e) { oops(e); }
   }
   openLink(link) {
-    if (!link) return this.say('This topic has no link.');
+    if (!link) return this.say('This node has no link.');
     if (link.startsWith('map:')) return this.app.openLinked(link.slice(4));
     window.open(link, '_blank', 'noopener,noreferrer');
   }
@@ -249,11 +249,11 @@ export class EditorView {
     const to = await pickNode(ed.doc, 'Move to', new Set(ids));
     if (to) ed.moveTo(ids, to);
   }
-  /** Turn the selected branch into its own map and leave a linked topic behind. */
+  /** Turn the selected branch into its own map and leave a linked node behind. */
   async splitMap() {
     const { ed, app } = this, e = ed.index.get(ed.primary), src = ed.doc;
-    if (!e?.parent) return this.say('Select a branch other than the main topic.');
-    if (!e.node.children.length) return this.say('This topic has nothing below it to split off.');
+    if (!e?.parent) return this.say('Select a branch other than the main node.');
+    if (!e.node.children.length) return this.say('This node has nothing below it to split off.');
     try {
       const root = cloneNode(e.node), doc = createMap({ title: e.node.text.split('\n')[0] || 'Linked map', roots: [Object.assign(root, { side: null, pos: null, link: '' })], layout: src.layout, theme: src.theme, rules: structuredClone(src.rules), measures: structuredClone(src.measures) });
       const map = new Map([...assetsUsed([root])].map((id) => [id, uid()]));
@@ -272,7 +272,7 @@ export class EditorView {
     if (kind === 'bookmarks') f.bookmarks = true;
     const tags = new Set();
     walk(ed.doc.roots, (n) => { n.tags.forEach((t) => tags.add(t)); });
-    const input = h('input', { type: 'search', value: f.q, placeholder: 'Find in topics and notes', 'aria-label': 'Find', spellcheck: 'false' }), count = h('span', { class: 'count', 'aria-live': 'polite' });
+    const input = h('input', { type: 'search', value: f.q, placeholder: 'Find in nodes and notes', 'aria-label': 'Find', spellcheck: 'false' }), count = h('span', { class: 'count', 'aria-live': 'polite' });
     this.findCount = count;
     const live = debounce(() => { f.q = input.value; this.at = -1; this.#applyFilter(); }, 120);
     input.addEventListener('input', live);

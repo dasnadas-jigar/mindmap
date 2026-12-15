@@ -54,8 +54,8 @@ SWOT analysis
   meeting: ['Meeting notes', 'right', 'paper', `
 Meeting title
 	Agenda
-		Topic one
-		Topic two
+		Node one
+		Node two
 	Discussion
 		Key points
 	Decisions
@@ -64,7 +64,7 @@ Meeting title
 		[ ] Task, owner, date`],
 };
 export const STARTERS = [
-  { id: 'blank', name: 'Blank map', build: (title) => createMap({ title: title || 'Untitled map', roots: [createNode(title || 'Main topic')] }) },
+  { id: 'blank', name: 'Blank map', build: (title) => createMap({ title: title || 'Untitled map', roots: [createNode(title || 'Main node')] }) },
   ...Object.entries(OUTLINES).map(([id, [name, layout, t, text]]) => ({
     id, name, build: (title) => {
       const roots = textToNodes(text);
@@ -86,7 +86,7 @@ export function welcomeMap() {
     roots: textToNodes(`
 Getting started
 	Build
-		Tab adds a child topic
+		Tab adds a child node
 		Enter adds a sibling
 		Space edits the text
 		Arrow keys move around
@@ -104,7 +104,7 @@ Getting started
 		Exports to PDF, PNG and more`),
   });
   const [, design, , save] = doc.roots[0].children;
-  design.children[0].note = '# Themes and templates\nOpen **Style** in the toolbar.\n\n- Pick one of ten themes\n- Change any level or a single topic\n- Save the result as a template';
+  design.children[0].note = '# Themes and templates\nOpen **Style** in the toolbar.\n\n- Pick one of ten themes\n- Change any level or a single node\n- Save the result as a template';
   save.children[1].tags = ['Optional'];
   return doc;
 }

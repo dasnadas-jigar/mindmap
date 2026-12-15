@@ -173,3 +173,20 @@ test('starters and thumbnails build', () => {
   for (const s of STARTERS) assert.ok(thumbnail(s.build('T')).shapes.length > 0);
   for (const t of THEMES) assert.ok(!JSON.stringify(thumbnail(previewDoc(t))).includes('NaN'));
 });
+
+test('levels can be styled down to level 7', async () => {
+  const { THEMES, LEVEL_NAMES, cleanTheme, resolveStyles } = await import('../js/core/themes.js');
+  assert.equal(LEVEL_NAMES.length, 8);
+  for (const t of THEMES) assert.equal(t.levels.length, 8);
+  // An older map saved four levels: deeper ones carry on from the last.
+  const old = cleanTheme({ ...THEMES[0], levels: THEMES[0].levels.slice(0, 4).map((l, i) => ({ ...l, fontSize: 20 + i })) });
+  assert.deepEqual(old.levels.map((l) => l.fontSize), [20, 21, 22, 23, 23, 23, 23, 23]);
+  // Level 5 has its own style; level 9 uses level 7's.
+  const theme = structuredClone(THEMES[0]);
+  theme.levels[5].fontSize = 30; theme.levels[7].fontSize = 40;
+  let chain = { id: 'n9', text: 'x', children: [], style: {} };
+  for (let i = 8; i >= 0; i--) chain = { id: `n${i}`, text: 'x', children: [chain], style: {} };
+  const s = resolveStyles({ theme, roots: [chain], rules: [] });
+  assert.equal(s.get('n5').style.fontSize, 30);
+  assert.equal(s.get('n9').style.fontSize, 40);
+});

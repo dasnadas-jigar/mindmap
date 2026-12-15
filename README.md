@@ -70,7 +70,7 @@ Press `?` in a map for the full list. Any shortcut can be changed there, or swit
 
 ## Templates
 
-Open **Style > Themes**. There are 10 built-in themes. **Save current look** stores your own template, with or without its topics, and you can have as many as you like. Templates can be renamed, duplicated, updated, downloaded as a file and loaded from a file. Loading one onto an existing map changes only the styling, and can be undone.
+Open **Style > Themes**. There are 10 built-in themes. **Save current look** stores your own template, with or without its nodes, and you can have as many as you like. Templates can be renamed, duplicated, updated, downloaded as a file and loaded from a file. Loading one onto an existing map changes only the styling, and can be undone.
 
 ## Appearance
 

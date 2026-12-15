@@ -13,7 +13,7 @@ export function measuresPanel({ ed, view }) {
         iconButton('trash', `Delete ${m.name}`, () => ed.change('Delete column', (d) => { d.measures.splice(i, 1); walk(d.roots, (n) => { delete n.measures[m.id]; }); })))),
       button('Add column', () => { ed.change('Add column', (d) => { d.measures.push({ id: uid(), name: ['Cost', 'Hours', 'Score'][d.measures.length] || `Value ${d.measures.length + 1}` }); }); }, { icon: 'plus', kind: doc.measures.length ? '' : 'primary' }),
       doc.measures.length > 0 && h('div', { class: 'table-wrap' }, h('table', null,
-        h('thead', null, h('tr', null, h('th', null, 'Topic'), doc.measures.map((m) => h('th', null, m.name)))),
+        h('thead', null, h('tr', null, h('th', null, 'Node'), doc.measures.map((m) => h('th', null, m.name)))),
         h('tbody', null, rows.map(([n, depth]) => h('tr', { class: n.id === ed.primary ? 'current' : '' },
           h('td', { style: { paddingLeft: `${8 + depth * 12}px` } }, h('button', { type: 'button', class: 'link', onclick: () => ed.goTo(n.id) }, n.text.slice(0, 40) || 'Untitled')),
           doc.measures.map((m) => h('td', null, h('input', { type: 'number', step: 'any', value: n.measures[m.id] ?? '', 'aria-label': `${m.name} for ${n.text}`, placeholder: n.children.length ? String(measureOf(n, m.id) ?? '') : '', title: n.children.length ? `Total: ${measureOf(n, m.id) ?? 0}` : null,
@@ -29,7 +29,7 @@ export function storyboardPanel({ ed, view }) {
   const swap = (i, j) => ed.change('Reorder slides', (d) => { [d.slides[i], d.slides[j]] = [d.slides[j], d.slides[i]]; });
   return {
     title: 'Storyboard', body: [
-      h('p', { class: 'muted' }, slides.length ? 'Each slide zooms to one branch.' : 'Without slides, Present walks through the whole map and then each main branch. Add topics here to choose your own order.'),
+      h('p', { class: 'muted' }, slides.length ? 'Each slide zooms to one branch.' : 'Without slides, Present walks through the whole map and then each main branch. Add nodes here to choose your own order.'),
       h('ol', { class: 'slides' }, slides.map((id, i) => h('li', null, h('button', { type: 'button', class: 'link grow', onclick: () => ed.goTo(id) }, ed.node(id)?.text.slice(0, 60) || 'Untitled'),
         iconButton('up', 'Move up', () => swap(i, i - 1), { disabled: i === 0 }), iconButton('down', 'Move down', () => swap(i, i + 1), { disabled: i === slides.length - 1 }),
         iconButton('close', 'Remove slide', () => ed.change('Remove slide', (d) => { d.slides.splice(i, 1); }))))),
@@ -43,7 +43,7 @@ export function historyPanel({ ed, view, app }) {
   const open = async (fileId, rev) => {
     try {
       const old = { ...normalizeDoc(await app.drive.revision(fileId, rev.id)), id: ed.doc.id };
-      const ok = await dialog({ title: `Version from ${new Date(rev.modifiedTime).toLocaleString()}`, wide: true, body: h('div', { class: 'stack' }, h('div', { class: 'big-thumb' }, thumb(old)), h('p', { class: 'muted' }, `${old.title}, ${countNodes(old)} topics. Restoring replaces the current map. You can undo it.`)), actions: [{ label: 'Cancel', value: null }, { label: 'Restore this version', value: true, kind: 'primary' }] });
+      const ok = await dialog({ title: `Version from ${new Date(rev.modifiedTime).toLocaleString()}`, wide: true, body: h('div', { class: 'stack' }, h('div', { class: 'big-thumb' }, thumb(old)), h('p', { class: 'muted' }, `${old.title}, ${countNodes(old)} nodes. Restoring replaces the current map. You can undo it.`)), actions: [{ label: 'Cancel', value: null }, { label: 'Restore this version', value: true, kind: 'primary' }] });
       if (ok) {
         ed.change('Restore version', (d) => { const { assets } = d; Object.assign(d, old, { createdAt: d.createdAt, assets: { ...assets, ...old.assets } }); });
         ed.r.fit();

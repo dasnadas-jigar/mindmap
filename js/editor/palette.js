@@ -1,4 +1,4 @@
-// Searchable pickers: the command palette and "choose a topic".
+// Searchable pickers: the command palette and "choose a node".
 import { h, isMac } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { COMMANDS } from './commands.js';
@@ -59,9 +59,9 @@ export async function commandPalette(ctx, keys) {
   const cmd = await picker('Command palette', COMMANDS.filter((c) => !c.hidden && c.id !== 'palette').map((c) => ({ label: c.title, hint: c.group, icon: c.icon, keys: pretty(keys.first(c.id), isMac), value: c })), 'What do you want to do?');
   cmd?.run(ctx);
 }
-/** Choose a topic from a list. skip: Set of ids to leave out. */
+/** Choose a node from a list. skip: Set of ids to leave out. */
 export function pickNode(doc, title, skip = new Set()) {
   const items = [];
-  walk(doc.roots, (n, parent) => { if (skip.has(n.id)) return false; items.push({ label: n.text.replace(/\n/g, ' ') || 'Untitled topic', hint: parent?.text.slice(0, 40), icon: 'child', value: n.id }); });
-  return picker(title, items, 'Find a topic');
+  walk(doc.roots, (n, parent) => { if (skip.has(n.id)) return false; items.push({ label: n.text.replace(/\n/g, ' ') || 'Untitled node', hint: parent?.text.slice(0, 40), icon: 'child', value: n.id }); });
+  return picker(title, items, 'Find a node');
 }

@@ -20,7 +20,7 @@ export class Outline {
       const kids = n.children.length > 0;
       rows.push(h('div', { class: `o-row ${depth === 0 ? 'o-root' : ''}`, style: { paddingLeft: `${8 + depth * 18}px` }, dataset: { id: n.id } },
         h('button', { type: 'button', class: `o-fold ${n.collapsed ? 'closed' : ''}`, disabled: !kids, 'aria-label': n.collapsed ? 'Expand' : 'Collapse', tabindex: '-1', onclick: () => this.ed.fold([n.id]) }, kids ? icon('chevron', 14) : h('i')),
-        h('textarea', { rows: 1, value: n.text, dataset: { row: n.id }, 'aria-label': `Level ${depth + 1} topic`, onfocus: () => { if (this.ed.primary !== n.id) { this.busy = true; this.ed.goTo(n.id); this.busy = false; this.mark(); this.focus(n.id); } }, oninput: (e) => this.type(n.id, e.target.value), onkeydown: (e) => this.key(e, n.id) })));
+        h('textarea', { rows: 1, value: n.text, dataset: { row: n.id }, 'aria-label': `Level ${depth + 1} node`, onfocus: () => { if (this.ed.primary !== n.id) { this.busy = true; this.ed.goTo(n.id); this.busy = false; this.mark(); this.focus(n.id); } }, oninput: (e) => this.type(n.id, e.target.value), onkeydown: (e) => this.key(e, n.id) })));
       return !n.collapsed;
     });
     this.host.querySelector('.o-list').replaceChildren(...rows);
@@ -49,7 +49,7 @@ export class Outline {
     const step = (d) => { const r = [...this.host.querySelectorAll('textarea')], n = r[r.indexOf(t) + d]; if (n) { e.preventDefault(); n.focus(); } };
     if (e.key === 'Enter' && !e.shiftKey) {
       const n = createNode('');
-      run('Add topic', (d) => { if (x.parent && !(x.node.children.length && !x.node.collapsed)) { n.side = x.node.side; insert(d, n, x.parent.id, x.index + 1); } else insert(d, n, id, 0); }, n.id);
+      run('Add node', (d) => { if (x.parent && !(x.node.children.length && !x.node.collapsed)) { n.side = x.node.side; insert(d, n, x.parent.id, x.index + 1); } else insert(d, n, id, 0); }, n.id);
     } else if (e.key === 'Tab' && !e.shiftKey) {
       const prev = x.list[x.index - 1];
       e.preventDefault();

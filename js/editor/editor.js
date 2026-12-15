@@ -185,11 +185,11 @@ export class Editor {
     const e = this.index.get(this.primary);
     if (!e && where !== 'root') return;
     if (where !== 'root' && where !== 'child' && (!e.parent || e.node.id === this.focus)) {
-      if (where === 'parent') return toast('The main topic cannot have a parent.', { ms: 2500 });
+      if (where === 'parent') return toast('The main node cannot have a parent.', { ms: 2500 });
       where = 'child';
     }
     const n = M.createNode(text, props);
-    this.change('Add topic', (d) => {
+    this.change('Add node', (d) => {
       if (where === 'child') { e.node.collapsed = false; M.insert(d, n, e.node.id); }
       else if (where === 'sibling') { n.side = e.node.side; M.insert(d, n, e.parent.id, e.index + 1); }
       else if (where === 'above') { n.side = e.node.side; M.insert(d, n, e.parent.id, e.index); }
@@ -208,13 +208,13 @@ export class Editor {
     const first = i.get(tops[0]);
     const next = first.list.slice(first.index + 1).find((n) => !tops.includes(n.id)) || first.list.slice(0, first.index).reverse().find((n) => !tops.includes(n.id)) || first.parent;
     const count = M.countNodes({ roots: tops.map((id) => i.get(id).node) });
-    if (tops.length === 1 && !first.parent && this.doc.roots.length === 1) return toast('The main topic stays. Press Space to edit it.', { ms: 3000 });
+    if (tops.length === 1 && !first.parent && this.doc.roots.length === 1) return toast('The main node stays. Press Space to edit it.', { ms: 3000 });
     this.change('Delete', (d) => {
       if (!M.remove(d, tops).length) return false;
       this.primary = next?.id || d.roots[0].id;
       this.sel = new Set([this.primary]);
     });
-    toast(`Deleted ${count} topic${count > 1 ? 's' : ''}.`, { action: { label: 'Undo', run: () => { this.undo(); this.viewport.focus(); } }, ms: 5000 });
+    toast(`Deleted ${count} node${count > 1 ? 's' : ''}.`, { action: { label: 'Undo', run: () => { this.undo(); this.viewport.focus(); } }, ms: 5000 });
   }
   /** Set the same value on every selected node. */
   patch(label, fn, opts) { if (this.sel.size) return this.change(label, () => this.selected().forEach(fn), opts); }
@@ -248,18 +248,18 @@ export class Editor {
   reorder(dir) { const id = this.primary; if (id) this.change('Reorder', (d) => M.reorder(d, id, dir)); }
   detach() {
     const e = this.index.get(this.primary), r = e?.parent && this.r.scene.nodes.get(this.primary);
-    if (!r) return toast('This topic is already separate.', { ms: 2500 });
+    if (!r) return toast('This node is already separate.', { ms: 2500 });
     this.change('Detach', (d) => { M.move(d, [e.node.id], null); e.node.pos = { x: Math.round(r.x + r.w / 2), y: Math.round(r.y + r.h / 2) + 40 }; });
   }
   moveTo(ids, parentId) {
-    if (!this.change('Move', (d) => { if (!M.move(d, ids, parentId)) return false; const p = this.node(parentId); if (p) p.collapsed = false; }, { anchor: parentId })) return toast('A topic cannot be moved into its own branch.');
+    if (!this.change('Move', (d) => { if (!M.move(d, ids, parentId)) return false; const p = this.node(parentId); if (p) p.collapsed = false; }, { anchor: parentId })) return toast('A node cannot be moved into its own branch.');
     this.r.reveal(this.primary);
   }
   flipSide() {
     const i = this.index;
     this.change('Switch side', () => {
       const list = this.selected().filter((n) => i.get(n.id).depth === 1);
-      if (!list.length) { toast('Select a first-level topic to switch its side.'); return false; }
+      if (!list.length) { toast('Select a first-level node to switch its side.'); return false; }
       list.forEach((n) => { n.side = n.side === 'left' ? 'right' : 'left'; });
     }, { anchor: i.get(this.primary)?.root.id });
   }
@@ -295,7 +295,7 @@ export class Editor {
     text.contentEditable = 'plaintext-only';
     if (text.contentEditable !== 'plaintext-only') text.contentEditable = 'true';
     text.setAttribute('role', 'textbox');
-    text.setAttribute('aria-label', 'Topic text');
+    text.setAttribute('aria-label', 'Node text');
     text.spellcheck = true;
     text.oninput = () => this.render({ animate: false });
     text.onblur = () => this.commitEdit();
@@ -323,7 +323,7 @@ export class Editor {
     this.r.sigs.delete(ed.id);
     const node = this.node(ed.id);
     let result = 'kept';
-    if (ed.isNew && !value) { // an empty new topic never existed
+    if (ed.isNew && !value) { // an empty new node never existed
       const back = this.history.past.pop();
       this.doc = JSON.parse(back.doc);
       this.sel = new Set(back.sel);
@@ -382,7 +382,7 @@ export class Editor {
     const p = this.#payload();
     this.#clip = p;
     navigator.clipboard?.writeText(p.text).catch(() => {});
-    toast(`Copied ${this.sel.size} topic${this.sel.size > 1 ? 's' : ''}.`, { ms: 1800 });
+    toast(`Copied ${this.sel.size} node${this.sel.size > 1 ? 's' : ''}.`, { ms: 1800 });
   }
   cut() { this.copy(); this.removeSelected(); }
   duplicate() { const id = M.topmost(this.doc, this.sel)[0], e = this.index.get(id); if (e) this.#pasteNodes(this.#payload().data, e.parent?.id ?? null, e.index + 1); }
@@ -539,7 +539,7 @@ export class Editor {
           inside = new Set();
           const i = this.index;
           M.walk(ids.map((k) => i.get(k).node), (n) => { inside.add(n.id); });
-          ghost = h('div', { class: 'ghost' }, ids.length > 1 ? `${ids.length} topics` : this.node(id).text.slice(0, 60) || 'Topic');
+          ghost = h('div', { class: 'ghost' }, ids.length > 1 ? `${ids.length} nodes` : this.node(id).text.slice(0, 60) || 'Node');
           document.body.append(ghost);
           this.viewport.classList.add('dragging');
           ids.forEach((k) => this.r.els.get(k)?.classList.add('lifted'));

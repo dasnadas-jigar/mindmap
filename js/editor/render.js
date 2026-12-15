@@ -9,7 +9,7 @@ import { ensureContrast } from '../core/color.js';
 const PADDING = { pill: '7px 16px', leaf: '7px 14px', round: '7px 13px', rect: '7px 13px', underline: '3px 6px', plain: '3px 6px' };
 export const MIN_ZOOM = 0.1, MAX_ZOOM = 4;
 const picture = (el) => { el.dataset.draw = 'picture'; return el; }; // marks an icon that belongs in exports
-const BIG = 200; // above this many topics: no move animation, and off-screen topics leave the page
+const BIG = 200; // above this many nodes: no move animation, and off-screen nodes leave the page
 
 export class Renderer {
   view = { x: 0, y: 0, k: 1 };
@@ -211,7 +211,7 @@ export class Renderer {
     if (on) this.animT = setTimeout(() => this.world.classList.remove('anim'), 240);
   }
 
-  /** Take topics and lines far outside the window off the page. Cheap enough to run while panning. */
+  /** Take nodes and lines far outside the window off the page. Cheap enough to run while panning. */
   #cull(force = false) {
     if (!this.scene) return;
     const { x, y, k } = this.view, c = this.culled, big = this.els.size > BIG;
