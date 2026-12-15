@@ -91,7 +91,7 @@ export const COMMANDS = [
   C('history', 'View', 'Version history', 'history', null, ({ view }) => view.panel('history')),
   C('palette', 'View', 'Command palette', 'search', 'Mod+K', ({ view }) => view.palette()),
   C('help', 'View', 'Keyboard shortcuts', 'keyboard', ['?', 'F1'], ({ view }) => view.help()),
-  C('escape', 'View', 'Back out, then go to main node', null, 'Escape', ({ view }) => view.escape(), { hidden: true }),
+  C('escape', 'View', 'Back out one step', null, 'Escape', ({ view }) => view.escape(), { hidden: true }),
 ];
 export const byId = Object.fromEntries(COMMANDS.map((c) => [c.id, c]));
 

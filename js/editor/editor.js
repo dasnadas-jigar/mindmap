@@ -1,5 +1,6 @@
 // The canvas: document state, selection, editing, pointer and clipboard handling. No app chrome here.
 import * as M from '../core/model.js';
+import { cleanTheme } from '../core/themes.js';
 import { History } from '../core/history.js';
 import { Renderer } from './render.js';
 import { h, clamp } from '../ui/dom.js';
@@ -39,6 +40,7 @@ export class Editor {
   open(doc, view) {
     this.editing = null;
     this.r.reset();
+    doc.theme = cleanTheme(doc.theme); // maps saved by older versions may lack newer theme settings, such as levels 4-7
     Object.assign(this, { doc, focus: null, filter: null, mode: null });
     this.history.clear();
     this.sel = new Set([doc.roots[0].id]);

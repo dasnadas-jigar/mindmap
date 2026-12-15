@@ -179,7 +179,7 @@ test('levels can be styled down to level 7', async () => {
   assert.equal(LEVEL_NAMES.length, 8);
   for (const t of THEMES) assert.equal(t.levels.length, 8);
   // An older map saved four levels: deeper ones carry on from the last.
-  const old = cleanTheme({ ...THEMES[0], levels: THEMES[0].levels.slice(0, 4).map((l, i) => ({ ...l, fontSize: 20 + i })) });
+  const old = cleanTheme({ ...THEMES[0], id: 'custom', levels: THEMES[0].levels.slice(0, 4).map((l, i) => ({ ...l, fontSize: 20 + i })) });
   assert.deepEqual(old.levels.map((l) => l.fontSize), [20, 21, 22, 23, 23, 23, 23, 23]);
   // Level 5 has its own style; level 9 uses level 7's.
   const theme = structuredClone(THEMES[0]);
@@ -189,4 +189,18 @@ test('levels can be styled down to level 7', async () => {
   const s = resolveStyles({ theme, roots: [chain], rules: [] });
   assert.equal(s.get('n5').style.fontSize, 30);
   assert.equal(s.get('n9').style.fontSize, 40);
+});
+
+test('a theme saved with four levels still styles deep nodes', () => {
+  const theme = { ...structuredClone(THEMES[0]), levels: THEMES[0].levels.slice(0, 4) };
+  let chain = { id: 'n6', text: 'x', children: [], style: {} };
+  for (let i = 5; i >= 0; i--) chain = { id: `n${i}`, text: 'x', children: [chain], style: {} };
+  const s = resolveStyles({ theme, roots: [chain], rules: [] });
+  assert.equal(s.get('n6').style.fontSize, theme.levels[3].fontSize);
+  assert.equal(cleanTheme(theme).levels.length, 8);
+});
+
+test('an older map on a built-in theme gets the deeper levels of that theme', () => {
+  const t = THEMES.find((x) => x.id === 'sunset'), old = cleanTheme({ ...t, levels: t.levels.slice(0, 4) });
+  assert.deepEqual(old.levels, t.levels);
 });

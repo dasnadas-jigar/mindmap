@@ -1,7 +1,7 @@
 // Style panel: Themes, whole-map styling, and the selected node.
 import { h, pickFiles } from '../ui/dom.js';
 import { button, iconButton, field, select, toggle, slider, color, thumb, dialog, menu, oops } from '../ui/ui.js';
-import { THEMES, FONTS, SHAPES, CONNECTORS, PATTERNS, LEVEL_NAMES, MAX_LEVEL } from '../core/themes.js';
+import { THEMES, FONTS, SHAPES, CONNECTORS, PATTERNS, LEVEL_NAMES } from '../core/themes.js';
 import { RULE_FIELDS, STATUS } from '../core/rules.js';
 import { LAYOUTS, applyStyling, walk, uid } from '../core/model.js';
 import { previewDoc } from '../core/starters.js';
@@ -128,7 +128,7 @@ function nodeTab({ ed }) {
 }
 /** The unresolved values ("branch", "auto") behind a node's look, so the right choice shows as pressed. */
 function symbolic(ed, n) {
-  const lvl = ed.doc.theme.levels[Math.min(ed.index.get(n.id).depth, MAX_LEVEL)], out = {};
+  const lvl = ed.doc.theme.levels[Math.min(ed.index.get(n.id).depth, ed.doc.theme.levels.length - 1)], out = {};
   for (const k of ['fill', 'text', 'border']) out[k] = n.style[k] ?? lvl[k];
   return out;
 }

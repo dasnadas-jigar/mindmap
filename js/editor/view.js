@@ -31,6 +31,21 @@ export class EditorView {
 
     this.canvas.addEventListener('keydown', (e) => { this.pointing = false; this.#key(e); this.#place(); });
     this.canvas.addEventListener('pointerdown', () => { this.pointing = true; }, true);
+    // Save works from anywhere, even while typing, and never opens the browser's "Save page" dialog.
+    addEventListener('keydown', (e) => {
+      const combo = comboOf(e);
+      if (!combo || this.keys.map.get(combo)?.id !== 'save') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      if (app.page.hidden || !ed.doc) { app.flush().catch(oops); return; }
+      const field = document.activeElement;
+      if (ed.editing) ed.commitEdit(); // node text being typed
+      else if (field?.matches('input, textarea, select')) field.dispatchEvent(new Event('change', { bubbles: true })); // a panel field, which saves on change
+      this.saveNow().catch(oops);
+    }, true);
+    // Esc on the floating toolbar puts it away and returns to the map, keeping the selection.
+    this.bar.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.pointing = false; this.#place(); this.canvas.focus(); } });
     ed.on('change', () => { app.saveSoon(ed.doc); this.refresh(); this.#applyFilter(); })
       .on('select', () => this.refresh())
       .on('view', () => this.#place())
@@ -83,7 +98,7 @@ export class EditorView {
     e.preventDefault();
     hit.cmd.run(this.ctx, hit.combo);
   }
-  /** Esc undoes one layer of state at a time, then goes home. */
+  /** Esc backs out one layer of state at a time. It never moves the selection. */
   escape() {
     const { ed } = this;
     if (ed.cancelGesture() || ed.endMode()) return;
@@ -92,7 +107,6 @@ export class EditorView {
     if (ed.focus) return ed.setFocus(null);
     if (!this.side.hidden) return this.closePanel();
     if (ed.sel.size > 1) return ed.select([ed.primary]);
-    this.run('home');
   }
 
   // ---------- panels ----------
