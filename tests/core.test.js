@@ -217,3 +217,19 @@ test('each deeper level is smaller, lighter and softer, and stays readable', asy
     }
   }
 });
+
+test('levels from earlier built-in theme versions are upgraded, hand-styled ones are kept', () => {
+  const nordic = THEMES.find((t) => t.id === 'nordic'), paper = THEMES.find((t) => t.id === 'paper');
+  const old = { ...structuredClone(nordic), levels: [...nordic.levels.slice(0, 4).map((l) => ({ ...l })),
+    { shape: 'underline', fill: 'none', text: '#3d4350', border: 'branch', borderWidth: 1, fontSize: 12.5, weight: 400, italic: false, shadow: false, align: 'left' },
+    { shape: 'plain', fill: 'none', text: 'branch', border: 'none', borderWidth: 0, fontSize: 12.5, weight: 500, italic: false, shadow: false, align: 'left' },
+    { shape: 'round', fill: 'soft', text: '#2b303a', border: 'none', borderWidth: 0, fontSize: 12, weight: 400, italic: false, shadow: false, align: 'left' },
+    { shape: 'plain', fill: 'none', text: '#5f6673', border: 'none', borderWidth: 0, fontSize: 11.5, weight: 400, italic: true, shadow: false, align: 'left' }] };
+  assert.deepEqual(cleanTheme(old).levels, nordic.levels);
+  const underlined = { ...structuredClone(paper), levels: paper.levels.slice(0, 4).map((l) => ({ ...l })) };
+  Object.assign(underlined.levels[1], { shape: 'underline', border: 'branch', borderWidth: 2 });
+  assert.equal(cleanTheme(underlined).levels[1].shape, 'plain');
+  const mine = structuredClone(old);
+  mine.levels[4].fontSize = 20; // changed by hand: left alone
+  assert.equal(cleanTheme(mine).levels[4].shape, 'underline');
+});

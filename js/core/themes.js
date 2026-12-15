@@ -131,6 +131,21 @@ export function cleanStyle(raw) {
   }
   return out;
 }
+/** Level styles that earlier versions of the built-in themes shipped (underlines, then hand-made deep levels).
+ * A saved map still carrying one exactly gets the current style for that level instead. */
+const RETIRED = {
+  nordic: { 4: 'underline none #3d4350 branch 12.5 400', 5: 'plain none branch none 12.5 500', 6: 'round soft #2b303a none 12 400', 7: 'plain none #5f6673 none 11.5 400' },
+  aurora: { 4: 'underline none #c3cbe6 branch 12.5 400', 5: 'plain none branch none 12.5 500', 6: 'pill soft auto none 12 400', 7: 'plain none #a9b2d4 none 11.5 400' },
+  paper: { 1: 'underline none branch branch 16 600', 2: 'underline none #3a3126 branch 14 400', 4: 'plain none branch none 13 500', 5: 'underline none #4a4033 branch 12.5 400', 6: 'plain none #5a4f40 none 12.5 400', 7: 'plain none #6b604f none 12 400' },
+  sunset: { 4: 'leaf soft #51263f none 12.5 500', 5: 'plain none branch none 12.5 500', 6: 'underline none #5d3346 branch 12 400', 7: 'plain none #74505f none 11.5 400' },
+  forest: { 3: 'underline none #334433 branch 13 400', 4: 'plain none branch none 12.5 600', 5: 'leaf soft #2b3a2c none 12.5 500', 6: 'plain none #3d4a3d none 12 400', 7: 'plain none #556155 none 11.5 400' },
+  ocean: { 4: 'pill none branch branch 12.5 500', 5: 'plain none #b0d3e3 none 12.5 400', 6: 'round #10304a #dff3fb none 12 400', 7: 'plain none #9cc2d4 none 11.5 400' },
+  candy: { 4: 'pill soft #40304a none 12.5 500', 5: 'plain none branch none 12.5 600', 6: 'pill none #4a3a54 branch 12 400', 7: 'plain none #6a5a74 none 11.5 400' },
+  mono: { 2: 'underline none #111111 #111111 14 500', 4: 'underline none #222222 #111111 13 400', 5: 'plain none #3a3a3a none 12.5 600', 6: 'plain none #555555 none 12.5 400', 7: 'plain none #666666 none 12 400' },
+  blueprint: { 4: 'rect #12407a branch branch 12.5 400', 5: 'underline none #eaf3ff branch 12.5 400', 6: 'plain none #c6dbff none 12 400', 7: 'plain none #b3cdf5 none 11.5 400' },
+  neon: { 4: 'round #08080c branch branch 12.5 500', 5: 'plain none branch none 12.5 500', 6: 'round soft #f1f1f6 none 12 400', 7: 'plain none #a4a4b4 none 11.5 400' },
+};
+const signature = (l) => [l.shape, l.fill, l.text, l.border, l.fontSize, l.weight].join(' ');
 export function cleanTheme(raw) {
   const d = defaultTheme();
   if (!raw || typeof raw !== 'object') return d;
@@ -145,7 +160,11 @@ export function cleanTheme(raw) {
     pattern: oneOf(raw.pattern, Object.keys(PATTERNS), 'none'), patternColor: isHex(raw.patternColor) ? raw.patternColor : '#888888',
     glow: raw.glow === true, font: oneOf(raw.font, Object.keys(FONTS), 'sans'), palette: palette.length ? palette : d.palette,
     connector: { type: oneOf(c.type, Object.keys(CONNECTORS), 'curve'), width: num(c.width, 0.5, 20, 2), color: color(c.color, ['branch'], 'branch'), dash: c.dash === true },
-    levels: d.levels.map((base, i) => ({ ...base, ...cleanStyle(i < levels.length ? levels[i] : deeper[i] || levels.at(-1)) })),
+    levels: d.levels.map((base, i) => {
+      const own = i < levels.length ? cleanStyle(levels[i]) : null;
+      if (own && deeper[i] && RETIRED[raw.id]?.[i] === signature({ ...base, ...own })) return { ...deeper[i] };
+      return { ...base, ...(own || cleanStyle(deeper[i] || levels.at(-1))) };
+    }),
   };
 }
 
