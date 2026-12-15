@@ -62,8 +62,8 @@ export const THEMES = [
   T('paper', 'Paper', '#faf5ea', {
     font: 'serif', palette: ['#9c3d2e', '#2f5d62', '#8a6414', '#5b4a7a', '#4c6b34', '#a14a68'],
     connector: { type: 'curve', width: 1.5 },
-    levels: [L('rect', 'none', '#2a231b', '#2a231b', 21, 600, { borderWidth: 3 }), L('underline', 'none', 'branch', 'branch', 16, 600, { borderWidth: 2 }),
-      L('underline', 'none', '#3a3126', 'branch', 14, 400, { borderWidth: 1, ...left }), L('plain', 'none', '#4a4033', 'none', 13.5, 400, { italic: true, ...left })],
+    levels: [L('rect', 'none', '#2a231b', '#2a231b', 21, 600, { borderWidth: 3 }), L('plain', 'none', 'branch', 'none', 16, 600),
+      L('plain', 'none', '#3a3126', 'none', 14, 400, left), L('plain', 'none', '#4a4033', 'none', 13.5, 400, { italic: true, ...left })],
   }),
   T('sunset', 'Sunset', '#fff3ea', {
     background2: '#ffdfd6', font: 'humanist', palette: ['#c53d50', '#e07a2f', '#8f3b76', '#c9a227', '#b5446e', '#5f4b8b'],
@@ -75,7 +75,7 @@ export const THEMES = [
     font: 'slab', palette: ['#386641', '#7a5c2e', '#4a7350', '#9a4d2b', '#2f6f6d', '#7d7a1f'],
     connector: { type: 'taper', width: 5 },
     levels: [L('leaf', '#24402c', '#f3f7e8', 'none', 20, 650, { shadow: true }), L('leaf', 'branch', 'auto', 'none', 15, 600),
-      L('round', '#fbfcf5', '#2b3a2c', 'branch', 13.5, 500, left), L('underline', 'none', '#334433', 'branch', 13, 400, { borderWidth: 1, ...left })],
+      L('round', '#fbfcf5', '#2b3a2c', 'branch', 13.5, 500, left), L('plain', 'none', '#334433', 'none', 13, 400, left)],
   }),
   T('ocean', 'Ocean', '#0b2239', {
     background2: '#0f3d56', font: 'sans', palette: ['#4cc9f0', '#80ffdb', '#ffd166', '#ff9b85', '#b8c0ff', '#90e0a0'],
@@ -92,7 +92,7 @@ export const THEMES = [
   T('mono', 'Mono', '#ffffff', {
     font: 'condensed', palette: ['#111111'], connector: { type: 'elbow', width: 1.5, color: '#111111' },
     levels: [L('rect', '#111111', '#ffffff', 'none', 21, 700), L('rect', 'none', '#111111', '#111111', 15, 700, { borderWidth: 2 }),
-      L('underline', 'none', '#111111', '#111111', 14, 500, { borderWidth: 1, ...left }), L('plain', 'none', '#3a3a3a', 'none', 13.5, 400, left)],
+      L('plain', 'none', '#111111', 'none', 14, 500, left), L('plain', 'none', '#3a3a3a', 'none', 13.5, 400, left)],
   }),
   T('blueprint', 'Blueprint', '#12407a', {
     pattern: 'grid', patternColor: '#2a5a98', font: 'mono', palette: ['#ffffff', '#ffe08a', '#9be7ff', '#ffb4a2', '#c3f0b2'],
