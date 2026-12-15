@@ -204,3 +204,16 @@ test('an older map on a built-in theme gets the deeper levels of that theme', ()
   const t = THEMES.find((x) => x.id === 'sunset'), old = cleanTheme({ ...t, levels: t.levels.slice(0, 4) });
   assert.deepEqual(old.levels, t.levels);
 });
+
+test('each deeper level is smaller, lighter and softer, and stays readable', async () => {
+  const { contrast: c } = await import('../js/core/color.js');
+  for (const t of THEMES) {
+    const bgs = [t.background, t.background2].filter(Boolean), worst = (x) => Math.min(...bgs.map((b) => c(x, b)));
+    for (let i = 4; i < t.levels.length; i++) {
+      const a = t.levels[i - 1], b = t.levels[i];
+      assert.ok(b.fontSize < a.fontSize && b.weight < a.weight, `${t.id} level ${i} size and weight`);
+      assert.ok(worst(b.text) < worst(a.text) && worst(b.text) >= 4.5, `${t.id} level ${i} color`);
+      assert.notEqual(b.shape, 'underline');
+    }
+  }
+});
